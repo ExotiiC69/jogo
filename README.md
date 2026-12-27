@@ -7,28 +7,30 @@ Basta publicar este repositório no GitHub Pages (Settings → Pages → Source:
 
 ## 2. Ligar o online (Supabase, grátis)
 1. Cria uma conta em supabase.com e um projeto novo.
-2. **SQL Editor** → cola o conteúdo de `supabase/schema.sql` → *Run*.
+2. **SQL Editor** → cola o conteúdo completo de `supabase/schema.sql` → *Run*. Repete este passo quando o esquema SQL mudar.
 3. **Authentication → Sign In / Providers**: liga **Anonymous sign-ins** e deixa o **Email** ligado. Para contas instantâneas, desliga **Confirm email** (se ficar ligado, quem se regista tem de confirmar o email primeiro). O login com **Google** é opcional (liga o fornecedor Google e põe o endereço do teu site em *URL Configuration*).
 4. **Project Settings → API** → copia o *Project URL* e a chave *anon public*.
 5. Abre `config.js` e preenche:
    ```js
    window.ARQ_CONFIG={url:"https://xxxx.supabase.co",key:"a-tua-chave-anon"};
    ```
-6. Faz commit/push. O GitHub Pages publica sozinho. Pronto: nicknames únicos, salas, procura de partida, regresso à partida, emotes e ranking.
+6. Faz commit/push. O GitHub Pages publica o código do site, mas **não executa alterações SQL**; essas têm de ser aplicadas manualmente no SQL Editor. Depois disso, tens nicknames únicos, salas, procura de partida, regresso à partida, convites, relógio e classificação sazonal.
 
 A chave `anon` é pública por desenho; quem protege os dados são as regras de segurança do `schema.sql` (Row Level Security).
 
-## O que o servidor garante
-- **Nickname único:** o primeiro a reservar fica com ele; ninguém o pode roubar nem falsificar.
-- **Jogadas:** cada jogador só consegue escrever jogadas no seu lugar, e o registo é só de acrescentar (ninguém altera nem apaga o passado). Como todos os telemóveis voltam a verificar cada jogada pelas regras, uma jogada ilegal é ignorada por todos.
-- **Ranking:** só o servidor o escreve. Um resultado **Ranked** só conta quando a **maioria** dos jogadores reais indica o mesmo vencedor (uma pessoa sozinha não consegue dar-se pontos), e só em salas 100% humanas.
-- **Dados:** cada lançamento é sorteado pelo servidor, em sequência, e todos veem o mesmo resultado. Uma jogada com dados falsos é recusada pelo servidor.
-- **Contas:** nível, XP e conquistas guardam-se na conta e seguem-te para qualquer telemóvel. O **Ranked exige conta** (convidados não se sentam em salas Ranked).
-- **Abandono:** a penalização (−30 pontos e 10 min sem Ranked) só se aplica a quem esteve mesmo ausente há mais de 60 s.
+## O que o servidor faz
+- **Nickname único:** a reserva usa um caminho único na base de dados, por isso dois utilizadores não podem ficar com o mesmo nickname.
+- **Jogadas e relógio:** as jogadas online são guardadas por sequência. Em salas só com humanos, o servidor verifica a fase/turno, fornece um relógio de 90 segundos e resolve um turno expirado com uma ação automática.
+- **Aleatoriedade partilhada:** o servidor cria a semente do mapa e sorteia dados e a carta roubada. Os clientes usam a semente para montar o mesmo mapa.
+- **Contagem e temporadas:** partidas online concluídas são contadas no servidor após confirmação por maioria; o Ranked exige conta, sala só com humanos e consenso sobre o resultado. O ranking sazonal e as recompensas são calculados no servidor.
+- **Contas:** o progresso de conta segue-te para outros dispositivos.
 
-## Limites conhecidos (para uma segunda fase)
-- O mapa, os desempates (roubos do salteador, descartes) e as decisões dos bots ainda vêm de uma semente pública. Só os dados são sorteados pelo servidor.
-- O desbloqueio do Ranked aos 16 jogos conta jogos neste dispositivo; para ser à prova de batota o servidor teria de os contar.
+## Limites importantes
+- O servidor ainda **não executa um motor completo das regras do jogo**. Os clientes calculam o tabuleiro, as mãos e as ações legais; o servidor ordena movimentos e aplica verificações de fase/turno, mas isso não é proteção completa contra batota.
+- A semente do mapa é criada no servidor, mas cada cliente gera o mapa localmente. Para o roubo, o servidor escolhe aleatoriamente entre as opções enviadas pelo cliente; ainda não valida essas opções contra mãos mantidas no servidor.
+- A contagem depende da confirmação da maioria. Uma partida contra bots ou sem consenso não conta para desbloquear o Ranked.
+- As recompensas de uma temporada encerrada são finalizadas quando o jogo consulta os cosméticos; não há uma tarefa agendada no Supabase.
+- O GitHub Pages publica apenas o site. Executa `supabase/schema.sql` manualmente no Supabase sempre que houver alterações ao esquema.
 - Para um mundo todo: ativar CAPTCHA/limites de pedidos no Supabase.
 
 ## Ficheiros
