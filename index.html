@@ -642,7 +642,7 @@ function robberOptions(i,p){
   return vic.flatMap(v=>R.filter(r=>G.hands[v][r]>0).map(r=>({v,r})))
 }
 function moveRob(i,p,choice){
-  G.rob=i;
+  G.rob=i;lg(PN[p]+' moveu o salteador');if(p!=ME)flash('🦹 '+esc(PN[p])+' moveu o salteador');
   const options=robberOptions(i,p),selected=choice&&options.find(x=>x.v==choice.v&&x.r==choice.r)||pick(options);
   if(selected){
     G.hands[selected.v][selected.r]--;G.hands[p][selected.r]++;lg(PN[p]+' roubou uma carta a '+PN[selected.v]);
@@ -676,7 +676,10 @@ function botStep(p){CURB=p;
   else if(G.ph=='robber')moveRob(pick(H.map((_,i)=>i).filter(i=>i!=G.rob)),p);
   else if(G.ph=='main'){if(!botMain(p))next()}
 }
-function run(){render();if(G.ph=='over'){endGame();return}if(HUM.has(cur())||BT||G.offer)return;const p=cur();BT=1;setTimeout(()=>{BT=0;if(cur()==p&&!HUM.has(p)&&G.ph!='over'&&!G.offer)botStep(p);run()},FAST?220:650)}
+let BTAT=0,WDG={s:'',t:0};
+setInterval(()=>{try{if(typeof G=='undefined'||!G||G.ph=='over'||G.offer||HUM.has(cur()))return;if(BT&&Date.now()-BTAT>4000)BT=0;if(BT)return;
+const sg=G.ph+G.turn+G.rolls+(G.discardQueue?G.discardQueue.length:0);if(sg==WDG.s){if(Date.now()-WDG.t>4000){WDG.t=Date.now();run()}}else WDG={s:sg,t:Date.now()}}catch(e){}},1500);
+function run(){render();if(G.ph=='over'){endGame();return}if(HUM.has(cur())||BT||G.offer)return;const p=cur();BT=1;BTAT=Date.now();setTimeout(()=>{BT=0;if(cur()==p&&!HUM.has(p)&&G.ph!='over'&&!G.offer)botStep(p);run()},FAST?220:650)}
 function xfer(a,b,o){G.hands[a][o.g]-=o.gn;G.hands[a][o.w]+=o.wn;G.hands[b][o.w]-=o.wn;G.hands[b][o.g]+=o.gn;lg(PN[a]+' trocou com '+PN[b])}
 function flash(t){const el=document.getElementById('toast');if(!el)return;el.innerHTML='<b>'+t+'</b>';el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
 function applyAct(a,p){if(G.ph=='over')return false;
