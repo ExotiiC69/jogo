@@ -482,6 +482,20 @@ body.colorblind #st{border-bottom:2px solid color-mix(in srgb,var(--fg) 25%,tran
   #menu .logo{margin-bottom:18px}
   #menu #modes button{height:108px}
 }
+
+/* computador: o painel Construir/Trocar/Cartas passa a abrir dentro da coluna lateral (antes ficava cortado fora dela) */
+@media (min-width:760px){
+  #pop,#coach{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0 0 12px!important}
+  #pop:empty,#coach:empty{display:none!important;margin:0!important}
+  .popb{flex-wrap:wrap}
+  .popb .tile{flex:1 1 110px}
+}
+/* ecrãs baixos: menos altura no menu, para o botao JOGAR nao ficar tapado pela barra de baixo */
+@media (max-height:760px){
+  #menu .isle,#menu .tag,#menu #lvl{display:none}
+  #menu .logo{margin-bottom:6px}
+  #menu h2{font-size:38px}
+}
 </style>
 </head>
 <body>
